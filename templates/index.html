@@ -1,0 +1,22 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Alerta Comunal</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/estilos.css') }}">
+</head>
+<body>
+    <main class="contenedor">
+        <section class="hero">
+            <span class="etiqueta">ALERTA COMUNAL</span>
+            <h1>Gestión de incidencias en comunidades organizadas</h1>
+            <p>
+                Registra, prioriza y da seguimiento a incidencias internas
+                de forma sencilla y organizada.
+            </p>
+            <a class="boton" href="{{ url_for('login') }}">Ingresar al sistema</a>
+        </section>
+    </main>
+</body>
+</html>

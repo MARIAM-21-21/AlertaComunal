@@ -1,0 +1,132 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Panel | Alerta Comunal</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/estilos.css') }}">
+</head>
+<body>
+    <header class="barra">
+        <div>
+            <strong>Alerta Comunal</strong>
+            <span class="rol">{{ usuario.rol|capitalize }}</span>
+        </div>
+        <a class="boton secundario" href="{{ url_for('logout') }}">Cerrar sesión</a>
+    </header>
+
+    <main class="principal">
+        <div class="encabezado">
+            <div>
+                <span class="etiqueta">PANEL</span>
+                <h1>Hola, {{ usuario.nombre }}</h1>
+                <p>Incidencias organizadas por prioridad mediante las estructuras del proyecto.</p>
+            </div>
+
+            {% if usuario.rol == "residente" %}
+                <a class="boton" href="{{ url_for('nueva_incidencia') }}">+ Registrar incidencia</a>
+            {% endif %}
+        </div>
+
+        {% with messages = get_flashed_messages(with_categories=true) %}
+            {% for category, message in messages %}
+                <div class="alerta {{ category }}">{{ message }}</div>
+            {% endfor %}
+        {% endwith %}
+
+        <section class="tabla-card">
+            <div class="tabla-titulo">
+                <h2>Ruta entre zonas</h2>
+                <span>BFS: menor cantidad de conexiones</span>
+            </div>
+            <form method="POST" action="{{ url_for('calcular_ruta') }}" class="estado-form">
+                <select name="origen" required>
+                    <option value="">Origen</option>
+                    {% for zona in zonas %}<option>{{ zona }}</option>{% endfor %}
+                </select>
+                <select name="destino" required>
+                    <option value="">Destino</option>
+                    {% for zona in zonas %}<option>{{ zona }}</option>{% endfor %}
+                </select>
+                <button class="boton pequeno" type="submit">Calcular ruta</button>
+            </form>
+            <img class="grafo-imagen" src="{{ url_for('static', filename='img/grafo.png') }}" alt="Grafo de conexiones entre zonas">
+        </section>
+
+        <section class="tabla-card">
+            <div class="tabla-titulo">
+                <h2>Incidencias</h2>
+                <span>{{ incidencias|length }} registro(s)</span>
+            </div>
+
+            {% if incidencias %}
+            <div class="tabla-contenedor">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>ID</th>
+                            <th>Tipo</th>
+                            <th>Ubicación</th>
+                            <th>Prioridad</th>
+                            <th>Estado</th>
+                            <th>Fecha</th>
+                            {% if usuario.rol == "administrador" %}
+                            <th>Actualizar</th>
+                            {% endif %}
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for incidencia in incidencias %}
+                        <tr>
+                            <td>#{{ incidencia.id }}</td>
+                            <td>{{ incidencia.tipo }}</td>
+                            <td>{{ incidencia.ubicacion }}</td>
+                            <td>
+                                <span class="prioridad {{ incidencia.prioridad|lower }}">
+                                    {{ incidencia.prioridad }}
+                                </span>
+                            </td>
+                            <td>{{ incidencia.estado }}</td>
+                            <td>{{ incidencia.fecha }}</td>
+
+                            {% if usuario.rol == "administrador" %}
+                            <td>
+                                <form method="POST"
+                                      action="{{ url_for('actualizar_estado', incidencia_id=incidencia.id) }}"
+                                      class="estado-form">
+                                    <select name="estado">
+                                        <option value="Pendiente" {% if incidencia.estado == "Pendiente" %}selected{% endif %}>Pendiente</option>
+                                        <option value="En atención" {% if incidencia.estado == "En atención" %}selected{% endif %}>En atención</option>
+                                        <option value="Resuelta" {% if incidencia.estado == "Resuelta" %}selected{% endif %}>Resuelta</option>
+                                        <option value="Cerrada" {% if incidencia.estado == "Cerrada" %}selected{% endif %}>Cerrada</option>
+                                    </select>
+                                    <button class="boton pequeno" type="submit">Guardar</button>
+                                </form>
+                            </td>
+                            {% endif %}
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+            {% else %}
+                <div class="vacio">
+                    <h3>No hay incidencias registradas</h3>
+                    <p>Cuando se registre una incidencia, aparecerá aquí.</p>
+                </div>
+            {% endif %}
+        </section>
+
+        {% if usuario.rol == "administrador" and historial %}
+        <section class="tabla-card">
+            <div class="tabla-titulo"><h2>Historial reciente</h2><span>Pila LIFO</span></div>
+            <ul>
+                {% for evento in historial[:8] %}
+                    <li>#{{ evento.incidencia_id }}: {{ evento.estado_anterior or "Nueva" }} -> {{ evento.estado_nuevo }} ({{ evento.fecha }})</li>
+                {% endfor %}
+            </ul>
+        </section>
+        {% endif %}
+    </main>
+</body>
+</html>

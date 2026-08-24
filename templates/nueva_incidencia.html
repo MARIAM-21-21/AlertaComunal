@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Nueva incidencia | Alerta Comunal</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/estilos.css') }}">
+</head>
+<body>
+    <header class="barra">
+        <strong>Alerta Comunal</strong>
+        <a class="boton secundario" href="{{ url_for('dashboard') }}">Volver</a>
+    </header>
+
+    <main class="principal">
+        <section class="card formulario-card">
+            <span class="etiqueta">NUEVA INCIDENCIA</span>
+            <h1>Registrar incidencia</h1>
+
+            {% with messages = get_flashed_messages(with_categories=true) %}
+                {% for category, message in messages %}
+                    <div class="alerta {{ category }}">{{ message }}</div>
+                {% endfor %}
+            {% endwith %}
+
+            <form method="POST" class="formulario">
+                <label for="tipo">Tipo de incidencia</label>
+                <select id="tipo" name="tipo" required>
+                    <option value="">Seleccione una opción</option>
+                    <option>Fuga de agua</option>
+                    <option>Daño eléctrico</option>
+                    <option>Falla en portón</option>
+                    <option>Problema de iluminación</option>
+                    <option>Daño en áreas comunes</option>
+                    <option>Obstrucción en acceso</option>
+                    <option>Solicitud de mantenimiento</option>
+                    <option>Incidencia de seguridad operativa</option>
+                </select>
+
+                <label for="descripcion">Descripción</label>
+                <textarea id="descripcion" name="descripcion" rows="5" required></textarea>
+
+                <label for="ubicacion">Ubicación</label>
+                <label for="ubicacion">Zona afectada</label>
+                <select id="ubicacion" name="ubicacion" required>
+                    <option value="">Seleccione una zona</option>
+                    <option>Caseta</option>
+                    <option>Entrada principal</option>
+                    <option>Torres</option>
+                    <option>Parqueo</option>
+                    <option>Área común</option>
+                    <option>Cuarto de bombas</option>
+                    <option>Zona de residuos</option>
+                </select>
+
+                <label for="prioridad">Prioridad</label>
+                <select id="prioridad" name="prioridad" required>
+                    <option value="">Seleccione una opción</option>
+                    <option>Urgente</option>
+                    <option>Alta</option>
+                    <option>Media</option>
+                    <option>Baja</option>
+                </select>
+
+                <button class="boton" type="submit">Registrar incidencia</button>
+            </form>
+        </section>
+    </main>
+</body>
+</html>
